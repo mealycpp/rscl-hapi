@@ -75,6 +75,40 @@ each node is supposed to be. The steps below are the ones used on the RSCL clust
 | 9 | Run a workload | `hapi flightlog LOG.bin --dry` · `hapi produce …` | validate a flight log, then push windows through the door |
 | 10 | Audit | `hapi audit random` · `hapi blackbox info` | re-derive a finished window on boards of the auditor's choosing; read the day's black box |
 
+### What a healthy cluster looks like
+
+`hapi status` on the RSCL cluster, 3 October 2026:
+
+```text
+HAPI Layer 2 -- verdict map   mode=observe   (observe: reports only, never acts)
+
+node         role          P   S   E   D   H   M   C    READY  notes
+aup1         aten@0.2.0    OK  OK  OK  OK  OK  OK  OK   READY
+aup2         aten@0.2.0    OK  OK  OK  OK  OK  OK  OK   READY
+khnum-b1     khnum@0.1.0   OK  OK  OK  OK  OK  OK   -   READY
+khnum-b2     khnum@0.1.0   OK  OK  OK  OK  OK  OK   -   READY
+khnum-b3     khnum@0.1.0   OK  OK  OK  OK  OK  OK   -   READY
+khnum-b4     khnum@0.1.0   OK  OK  OK  OK  OK  OK   -   READY
+khnum-b5     khnum@0.1.0   OK  OK  OK  OK  OK  OK   -   READY
+khnum-b6     khnum@0.1.0   OK  OK  OK  OK  OK  OK   -   READY
+khnum-b7     khnum@0.1.0   OK  OK  OK  OK  OK  OK   -   READY
+pynq-khnum   khnum@0.1.0   OK  OK  OK  OK  OK  OK   -   READY
+soc-a        soft@0.1.0    OK  OK  OK  OK  OK  OK   -   READY
+soc-b        soft@0.1.0    OK  OK  OK  OK  OK  OK   -   READY
+
+P=personality S=service E=endpoint D=deps H=health M=membership C=control   OK / !! fail / ? undeterminable
+fabric identity attested on all 12 nodes by the kernel's last-write record (name-level; build-ID register pending)
+control: 2/2 master hosts eligible to take over (aup1:ok, aup2:ok)
+```
+
+How to read it:
+
+- **One row per node, one column per coordinate.** A node is `READY` only when every coordinate it carries is `OK`; a single `!!` (fails) or `?` (cannot be determined) makes it not ready.
+- **`C` (control) applies to the masters only**, so the boards show `-`. Both masters being `ok` means either can take over.
+- **`P` reads the kernel's record of the last fabric write**, so it names the personality but does not yet prove the bits; a build-ID register in the designs will close that.
+- **`mode=observe`** means HAPI only reports. Repair needs an explicit `hapi window open`.
+- **READY here is a candidate list, not a permission.** Every stage still has to pass its own lease, challenge and check before its result is accepted.
+
 ### Add your own accelerator
 
 A role is a package under `roles/<name>/<version>/role.yaml` (start from `roles/soft/0.1.0/role.yaml`):
