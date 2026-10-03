@@ -1,0 +1,66 @@
+{
+ "role": "aten@0.2.0",
+ "node": "aup1",
+ "t": 1789937209.7410245,
+ "checks": [
+  {
+   "check": "merge/wave: twin declared",
+   "ok": true,
+   "detail": "shake256_32"
+  },
+  {
+   "check": "merge/wave: matches the twin",
+   "ok": true,
+   "detail": "beaea544d696e042"
+  },
+  {
+   "check": "merge/wave: deterministic",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "merge/wave: wrong-length input refused",
+   "ok": true,
+   "detail": "refused before sending"
+  },
+  {
+   "check": "chain/wave: twin declared",
+   "ok": true,
+   "detail": "shake256_32"
+  },
+  {
+   "check": "chain/wave: matches the twin",
+   "ok": true,
+   "detail": "beaea544d696e042"
+  },
+  {
+   "check": "chain/wave: deterministic",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "chain/wave: wrong-length input refused",
+   "ok": true,
+   "detail": "refused before sending"
+  },
+  {
+   "check": "stats op answers",
+   "ok": true,
+   "detail": "error, ok, t_worker_ms"
+  }
+ ],
+ "measured": {
+  "merge/wave": {
+   "lanes_declared": 3,
+   "batch_s_median": 0.0008,
+   "ops_per_s": 3759.5,
+   "request_s": 0.0007
+  },
+  "chain/wave": {
+   "lanes_declared": 3,
+   "batch_s_median": 0.0008,
+   "ops_per_s": 3738.2,
+   "request_s": 0.0007
+  }
+ }
+}

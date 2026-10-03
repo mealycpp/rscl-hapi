@@ -1,0 +1,15 @@
+[Unit]
+Description=HAPI stream: drains the spool continuously
+After=network-online.target hapi-ingest.service
+
+[Service]
+User=xilinx
+WorkingDirectory=/home/xilinx/hapi
+ExecStart=/home/xilinx/hapi/bin/hapi stream /home/xilinx/hapi/jobs/examples/stream_service.json
+Restart=always
+RestartSec=3
+KillSignal=SIGINT
+TimeoutStopSec=90
+
+[Install]
+WantedBy=multi-user.target

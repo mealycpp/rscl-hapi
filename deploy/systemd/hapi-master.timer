@@ -1,0 +1,11 @@
+[Unit]
+Description=Run the HAPI mastership check after boot and periodically
+
+[Timer]
+OnBootSec=3min
+OnUnitActiveSec=5min
+AccuracySec=30s
+Persistent=false
+
+[Install]
+WantedBy=timers.target

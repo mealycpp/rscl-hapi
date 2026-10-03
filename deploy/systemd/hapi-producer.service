@@ -1,0 +1,20 @@
+[Unit]
+Description=HAPI producer: replays a recorded flight as 8 device streams through the door, continuously
+After=hapi-ingest.service
+
+[Service]
+User=xilinx
+WorkingDirectory=/home/xilinx/hapi
+Environment=RATE=0.2
+Environment=WINDOW=5
+Environment=LEAF=raw
+Environment=FLIGHT=/home/xilinx/hapi/data/flight.bin
+Environment=TPL=/home/xilinx/hapi/jobs/examples/window8.json
+Environment=ALT=/home/xilinx/hapi/jobs/examples/window8_tree.json
+Environment=CHUNKS=1
+ExecStart=/bin/bash -c '/usr/bin/python3 /home/xilinx/hapi/hapid/replay.py $FLIGHT --window $WINDOW --rate $RATE --leaf $LEAF --chunks $CHUNKS --loop --template $TPL --alt $ALT'
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

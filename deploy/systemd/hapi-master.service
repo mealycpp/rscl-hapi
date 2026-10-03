@@ -1,0 +1,10 @@
+[Unit]
+Description=HAPI observation cycle (probe + verdict + reconcile; also renews lease)
+After=network-online.target tailscaled.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=xilinx
+WorkingDirectory=/home/xilinx/hapi
+ExecStart=/usr/bin/python3 -u /home/xilinx/hapi/hapid/master.py --once --ttl 420

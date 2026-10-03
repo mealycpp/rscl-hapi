@@ -1,0 +1,17 @@
+[Unit]
+Description=HAPI aten worker -- role aten@0.2.0 (same bitstream and binary; lane 3 quarantined: pads only)
+After=network-online.target
+Conflicts=atend-worker.service
+
+[Service]
+User=root
+WorkingDirectory=/home/xilinx/atend
+Environment=ATEND_AVOID_LANE=3
+Environment=ATEND_LONG_ITERS=0
+ExecStartPre=/bin/bash -lc 'cd /home/xilinx/atend && (/usr/local/share/pynq-venv/bin/python3 alloc_hold.py /home/xilinx/aten/fpga/ring_v1/aten_ring_v1_1e.bit > alloc.log 2>&1 &) ; for i in $(seq 1 40); do test -s addrs.json && grep -q buffers alloc.log && exit 0; sleep 0.5; done; exit 1'
+ExecStart=/home/xilinx/atend/atend/target/release/atend worker --listen 0.0.0.0:9201 --ring devmem:/home/xilinx/atend/addrs.json
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

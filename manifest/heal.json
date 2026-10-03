@@ -1,0 +1,3 @@
+{"note": "Declared self-repair OUTSIDE campaign windows. Human-approved Sep 20 2026. Everything not listed here stays observe-only.",
+ "rules": [{"name": "khnum-lane-worker", "diag": "lane_worker_dead", "roles": ["khnum"], "unit": "khnum-node.service", "port": 9700,
+            "max_concurrent": 1, "max_per_hour": 1, "min_interval_s": 600}]}

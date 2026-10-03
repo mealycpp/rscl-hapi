@@ -1,0 +1,11 @@
+[Unit]
+Description=Renew HAPI mastership every 2 min (lease TTL 420 s survives two missed ticks)
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=2min
+AccuracySec=15s
+Persistent=false
+
+[Install]
+WantedBy=timers.target

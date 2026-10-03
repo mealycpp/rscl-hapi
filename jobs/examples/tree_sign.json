@@ -1,0 +1,8 @@
+{"graph": {"nodes": {"h1": {"fn": "hash", "in": "$input.b1"},
+                     "h2": {"fn": "hash", "in": "$input.b2"},
+                     "r":  {"fn": "hash", "in": [["$h1.out[0]$h2.out[0]", "hapi-root"]]},
+                     "s":  {"fn": "sign", "in": {"seed_hex": "0000000000000000000000000000000000000000000000000000000000000000", "bits": 4, "h": 2, "leaf": 0, "msg_hex": "$r.out[0]"}}},
+           "edges": [["h1", "r"], ["h2", "r"], ["r", "s"]]},
+ "input": {"b1": [["0000000000000000000000000000000000000000000000000000000000000000", "hapi-dev1"]],
+           "b2": [["4841504920697320746865206b6579206f6620746865204e494c4520636c7573", "hapi-dev2"]]},
+ "correctness": "cross-verify", "deadline_s": 60, "reconfigure": "never", "curiosity": true}

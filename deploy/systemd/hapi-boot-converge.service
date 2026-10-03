@@ -1,0 +1,12 @@
+[Unit]
+Description=HAPI boot convergence backstop: ensure the declared fabric once the boot has settled
+After=multi-user.target network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+TimeoutStartSec=900
+ExecStart=/opt/hapi/boot_converge.sh
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,10 @@
+{
+ "functions": {
+  "hash": [
+   {"impl": "sw", "op": "jobs", "unit": "soc", "verify_by": "recompute", "deterministic": true,
+    "request_key": "jobs", "result_key": "res", "lanes": 4, "msg_bytes": 32, "software_twin": "cxof128_32"}
+  ]
+ },
+ "input_limit_bytes": 1048576,
+ "note": "Ascon-CXOF128 in software on the node's CPU. Same golden vector as the khnum fabric role: the software and the chip must agree."
+}

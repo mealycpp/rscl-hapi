@@ -1,0 +1,27 @@
+{
+ "graph": {
+  "nodes": {
+   "h": {
+    "fn": "hash",
+    "in": "$input.batch"
+   }
+  },
+  "edges": []
+ },
+ "input": {
+  "batch": [
+   [
+    "0000000000000000000000000000000000000000000000000000000000000000",
+    "hapi-h2"
+   ],
+   [
+    "4841504920697320746865206b6579206f6620746865204e494c4520636c7573",
+    "hapi-h2"
+   ]
+  ]
+ },
+ "correctness": "cross-verify",
+ "deadline_s": 30,
+ "reconfigure": "never",
+ "curiosity": true
+}

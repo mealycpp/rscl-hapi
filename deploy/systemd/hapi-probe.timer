@@ -1,0 +1,10 @@
+[Unit]
+Description=Renew HAPI evidence every minute -- inside the 120 s window it is trusted for
+
+[Timer]
+OnBootSec=45s
+OnUnitActiveSec=60s
+AccuracySec=5s
+
+[Install]
+WantedBy=timers.target

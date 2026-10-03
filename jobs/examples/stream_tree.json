@@ -1,0 +1,16 @@
+{
+ "template": "jobs/examples/window8_tree.json",
+ "count": 6,
+ "max_inflight": 3,
+ "refresh_s": 5,
+ "vary": [
+  "d1[0][0]",
+  "d2[0][0]",
+  "d3[0][0]",
+  "d4[0][0]",
+  "d5[0][0]",
+  "d6[0][0]",
+  "d7[0][0]",
+  "d8[0][0]"
+ ]
+}

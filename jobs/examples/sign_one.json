@@ -1,0 +1,3 @@
+{"graph": {"nodes": {"s": {"fn": "sign", "in": "$input.msg"}}, "edges": []},
+ "input": {"msg": {"seed_hex": "0000000000000000000000000000000000000000000000000000000000000000", "bits": 4, "h": 2, "leaf": 0, "msg_hex": "48415049"}},
+ "correctness": "cross-verify", "deadline_s": 30, "reconfigure": "never", "curiosity": false}

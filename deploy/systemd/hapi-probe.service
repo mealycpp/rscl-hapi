@@ -1,0 +1,10 @@
+[Unit]
+Description=HAPI evidence probe (all nodes, atomic evidence files)
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=xilinx
+WorkingDirectory=/home/xilinx/hapi/hapid/probes
+ExecStart=/home/xilinx/hapi/hapid/probes/probe_all.sh
+StandardOutput=null

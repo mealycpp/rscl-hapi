@@ -1,0 +1,11 @@
+{"campaign": "pilot-20260918", "reps": 3, "trials": [
+  {"id": "T3-b7", "class": "III", "node": "khnum-b7",
+   "inject": ["t3", "khnum-b7"], "restore": ["t3-restore", "khnum-b7"],
+   "desc": "SIGSTOP the unit cgroup: hashes match, unit active, socket accepts"},
+  {"id": "D1-b3", "class": "I", "node": "khnum-b3",
+   "inject": ["d1"], "restore": ["d1-restore"],
+   "desc": "archived field bitstream b2bf0058 replayed as personality skew"},
+  {"id": "D2-aup2", "class": "I", "node": "aup2",
+   "inject": ["d2"], "restore": ["d2-restore"],
+   "desc": "archived field atend 00d56cd6 replayed as software skew"}
+]}

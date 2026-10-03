@@ -1,0 +1,40 @@
+{
+ "role": "khnum@0.1.0",
+ "node": "khnum-b5",
+ "t": 1789937255.8926482,
+ "checks": [
+  {
+   "check": "hash/lanes: twin declared",
+   "ok": true,
+   "detail": "cxof128_32"
+  },
+  {
+   "check": "hash/lanes: matches the twin",
+   "ok": true,
+   "detail": "cb2d0f0befd1d489"
+  },
+  {
+   "check": "hash/lanes: deterministic",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "hash/lanes: wrong-length input refused",
+   "ok": true,
+   "detail": "refused before sending"
+  },
+  {
+   "check": "stats op answers",
+   "ok": true,
+   "detail": "host, lanes, workers, served, cpu, temp"
+  }
+ ],
+ "measured": {
+  "hash/lanes": {
+   "lanes_declared": 20,
+   "batch_s_median": 0.5014,
+   "ops_per_s": 39.9,
+   "request_s": 0.1721
+  }
+ }
+}

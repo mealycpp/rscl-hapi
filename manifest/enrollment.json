@@ -1,0 +1,5 @@
+{"note": "Discovery proposes, conformance admits. auto=false means a candidate is only listed, never installed, until you say so.",
+ "auto": false,
+ "hostnames": ["khnum-*", "pynq*", "aup*"],
+ "class_by_machine": {"armv7l": "pynq_z2", "aarch64": "zynqmp"},
+ "role_by_class": {"pynq_z2": "khnum@0.1.0", "zynqmp": "aten@0.2.0"}}

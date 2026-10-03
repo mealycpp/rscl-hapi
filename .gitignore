@@ -1,0 +1,11 @@
+manifest/nile.yaml
+data/
+specimens/
+docs/campaigns/
+docs/findings/
+docs/paper/
+*.bit
+*.bin
+*.BIN
+*.bak*
+__pycache__/

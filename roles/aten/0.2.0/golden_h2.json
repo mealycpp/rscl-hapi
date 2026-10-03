@@ -1,0 +1,6 @@
+{"kind": "kat",
+ "request": {"op": "root", "seed_hex": "0000000000000000000000000000000000000000000000000000000000000000", "bits": 4, "h": 2},
+ "field": "root_hex",
+ "expect": "9cbdf1be1376d08db4a5b65cbd1be61b5b1aed0db5a03080b42519a567435d9b",
+ "timeout_s": 10,
+ "basis": "pinned 2026-09-19: aup1 and aup2 fabrics (both attested aten_ring_v1_1e.bin) agree, 3 calls each; no software reference yet"}

@@ -1,0 +1,20 @@
+{
+ "functions": {
+  "hash": [
+   {
+    "impl": "lanes",
+    "op": "jobs",
+    "unit": "fabric",
+    "verify_by": "recompute",
+    "deterministic": true,
+    "request_key": "jobs",
+    "result_key": "res",
+    "lanes": 20,
+    "msg_bytes": 32,
+    "software_twin": "cxof128_32"
+   }
+  ]
+ },
+ "input_limit_bytes": 1048576,
+ "note": "KHNUM lane = ASCON-CXOF128 over exactly 32 B (khnum_sig.wave: REG_MSG_LEN=32). Longer input is truncated by the driver, shorter kills a lane worker. HAPI refuses both (verdict.txn guard)."
+}

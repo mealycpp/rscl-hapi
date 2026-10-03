@@ -1,0 +1,13 @@
+name: khnum
+version: 0.1.0
+class: pynq_z2
+bitstream: {file: /home/xilinx/khnum/deploy/khnum.bit, sha256: 04019afe03a45006df5dffc1c935f4bd5771040c2f9360e070f07066df67f17d, load: pynq_overlay}
+worker:    {file: /home/xilinx/khnum/khnum_node.py, sha256: 274f5de6f4b0b1587dd660fe9bc1c201865c8eff28ef6e19894f9acb34097ba1, unit: khnum-node.service, interpreter: /usr/local/share/pynq-venv/bin/python3, imports: [pynq, pydantic, numpy], env_sha256: 133a35832646d9780a8271177294336af5015ca8f6d51b7b04671756e36328e9}
+endpoint:  {port: 9700, protocol: lpjson}
+golden:
+  h1: {op: stats, expect_keys: [host, lanes, served, up]}   # server-loop health
+  h2: {kind: kat, input: 0000000000000000000000000000000000000000000000000000000000000000, cs: hapi-h2, expect: aff606be1413038edc2c11b3557fd04df24f845633ef2bf249a2d2106e81c406}
+requires: {class: pynq_z2}
+settle: {startup_s: 45, h1_grace_s: 5}
+artifacts: {bitstream/khnum.bit: /home/xilinx/khnum/deploy/khnum.bit, worker/khnum_node.py: /home/xilinx/khnum/khnum_node.py}
+# NOTE: a fresh board also needs the rest of the khnum tree (khnum_sig.py, api/). Add them here to make provisioning complete.

@@ -1,0 +1,5 @@
+{"graph": {"nodes": {"h": {"fn": "hash", "in": "$input.batch"},
+                     "r": {"fn": "hash", "in": [["$h.out[0]", "hapi-root"]]}},
+           "edges": [["h", "r"]]},
+ "input": {"batch": [["0000000000000000000000000000000000000000000000000000000000000000", "hapi-h2"]]},
+ "correctness": "cross-verify", "deadline_s": 60, "reconfigure": "never", "curiosity": true}

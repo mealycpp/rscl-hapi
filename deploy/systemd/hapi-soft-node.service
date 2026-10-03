@@ -1,0 +1,10 @@
+[Unit]
+Description=HAPI SoC lane server (Ascon-CXOF128 in software)
+[Service]
+User=xilinx
+WorkingDirectory=/home/xilinx/hapi-soft
+ExecStart=/usr/bin/python3 /home/xilinx/hapi-soft/soft_node.py --port 9800 --workers 4
+Restart=always
+RestartSec=5
+[Install]
+WantedBy=multi-user.target

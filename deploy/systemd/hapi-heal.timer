@@ -1,0 +1,8 @@
+[Unit]
+Description=HAPI L4 heal pass every 60 s (control master only)
+[Timer]
+OnBootSec=180
+OnUnitActiveSec=60
+AccuracySec=5
+[Install]
+WantedBy=timers.target

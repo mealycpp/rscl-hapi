@@ -1,0 +1,11 @@
+name: aten
+version: 0.1.0
+class: zynqmp
+bitstream: {file: /home/xilinx/aten/fpga/ring_v1/aten_ring_v1_1e.bit, sha256: 4c1850c8b11c91295439257b9f12d9643242640595534a13f4bd397a1a5642fd, load: alloc_hold_pynq_venv}
+worker: {file: /home/xilinx/atend/atend/target/release/atend, sha256: 0d19f3d57da23b9fcc36be0cc558fd206c4b16127cd8f1c214f8871b3f5ad2ba, unit: atend-worker.service}
+endpoint: {port: 9201, protocol: lpjson}
+golden:
+  h1: {op: ping}
+  h2: {kind: kat, file: roles/aten/0.1.0/golden_h2.json}
+requires: {class: zynqmp}
+settle: {startup_s: 15, h1_grace_s: 5}

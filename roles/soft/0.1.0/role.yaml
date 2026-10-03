@@ -1,0 +1,12 @@
+name: soft
+version: 0.1.0
+class: any
+worker:    {file: /home/xilinx/hapi-soft/soft_node.py, sha256: 64fc6c3a9b8bc940f356dcd3c072628686ab423c63d1c87511224b146f5cb590, unit: hapi-soft-node.service, interpreter: /usr/bin/python3, imports: []}
+endpoint:  {port: 9800, protocol: lpjson}
+golden:
+  h1: {op: stats, expect_keys: [host, lanes, served, up]}
+  h2: {kind: kat, input: 0000000000000000000000000000000000000000000000000000000000000000, cs: hapi-h2, expect: aff606be1413038edc2c11b3557fd04df24f845633ef2bf249a2d2106e81c406}
+requires: {}
+settle: {startup_s: 10, h1_grace_s: 2}
+install:   {files: [hapid/node/soft_node.py, hapid/ascon_ref.py], dest: /home/xilinx/hapi-soft, unit_file: deploy/systemd/hapi-soft-node.service}
+artifacts: {}

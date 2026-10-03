@@ -1,0 +1,95 @@
+{
+ "functions": {
+  "root": [
+   {
+    "impl": "root",
+    "op": "root",
+    "unit": "fabric+soc",
+    "verify_by": "software-reference",
+    "deterministic": true,
+    "lanes": 3,
+    "min_gap_ms": 4
+   }
+  ],
+  "sign": [
+   {
+    "impl": "sign",
+    "op": "sign",
+    "unit": "fabric+soc",
+    "verify_by": "verify",
+    "deterministic": true,
+    "lanes": 3,
+    "min_gap_ms": 4
+   }
+  ],
+  "verify": [
+   {
+    "impl": "verify",
+    "op": "verify",
+    "unit": "fabric+soc",
+    "verify_by": null,
+    "deterministic": true,
+    "lanes": 3,
+    "min_gap_ms": 4
+   }
+  ],
+  "sphincs": [
+   {
+    "impl": "sphincs",
+    "op": "sphincs",
+    "unit": "fabric+soc",
+    "verify_by": "self",
+    "deterministic": true,
+    "lanes": 3,
+    "min_gap_ms": 4
+   }
+  ],
+  "merge": [
+   {
+    "impl": "wave",
+    "op": "wave",
+    "unit": "fabric+soc",
+    "verify_by": "recompute",
+    "deterministic": true,
+    "result_key": "results_hex",
+    "software_twin": "shake256_32",
+    "note": "one wave = one tree level of independent jobs; mode 0 chain H^iters(a), mode 1 merge H^(iters-1)(H(a||b)); iters>=1; 32-byte a/b",
+    "lanes": 3,
+    "min_gap_ms": 4,
+    "msg_bytes": 32
+   }
+  ],
+  "chain": [
+   {
+    "impl": "wave",
+    "op": "wave",
+    "unit": "fabric+soc",
+    "verify_by": "recompute",
+    "deterministic": true,
+    "result_key": "results_hex",
+    "software_twin": "shake256_32",
+    "note": "one wave = one tree level of independent jobs; mode 0 chain H^iters(a), mode 1 merge H^(iters-1)(H(a||b)); iters>=1; 32-byte a/b",
+    "lanes": 3,
+    "min_gap_ms": 4,
+    "msg_bytes": 32
+   }
+  ],
+  "tree": [
+   {
+    "impl": "wave_tree",
+    "op": "wave",
+    "unit": "fabric+soc",
+    "verify_by": "recompute",
+    "deterministic": true,
+    "result_key": "root_hex",
+    "composite": "merkle",
+    "software_twin": "shake256_32",
+    "note": "input {leaves: [hex32...]} -> SHAKE-256 Merkle root; HAPI issues one wave per level to the same AUP inside a single stage",
+    "lanes": 3,
+    "min_gap_ms": 4
+   }
+  ]
+ },
+ "input_limit_bytes": 262144,
+ "note": "lanes = usable SHAKE-256 lanes in this build (lane 3 quarantined); sign_sw removed 2026-09-22: declared but not implemented by atend (op unknown -> malformed reply)"
+}

@@ -1,0 +1,8 @@
+[Unit]
+Description=HAPI independent audit: re-derive sampled finished windows
+
+[Service]
+Type=oneshot
+User=xilinx
+WorkingDirectory=/home/xilinx/hapi
+ExecStart=/home/xilinx/hapi/bin/hapi audit sample 3

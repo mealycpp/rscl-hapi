@@ -1,0 +1,40 @@
+{
+ "role": "soft@0.1.0",
+ "node": "soc-b",
+ "t": 1789937296.1642113,
+ "checks": [
+  {
+   "check": "hash/sw: twin declared",
+   "ok": true,
+   "detail": "cxof128_32"
+  },
+  {
+   "check": "hash/sw: matches the twin",
+   "ok": true,
+   "detail": "cb2d0f0befd1d489"
+  },
+  {
+   "check": "hash/sw: deterministic",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "hash/sw: wrong-length input refused",
+   "ok": true,
+   "detail": "refused before sending"
+  },
+  {
+   "check": "stats op answers",
+   "ok": true,
+   "detail": "host, lanes, workers, served, machine, up"
+  }
+ ],
+ "measured": {
+  "hash/sw": {
+   "lanes_declared": 4,
+   "batch_s_median": 0.2199,
+   "ops_per_s": 18.2,
+   "request_s": 0.0932
+  }
+ }
+}

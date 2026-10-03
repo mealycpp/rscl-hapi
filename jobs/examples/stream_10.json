@@ -1,0 +1,1 @@
+{"template": "jobs/examples/hash_two.json", "count": 10, "max_inflight": 4, "gap_s": 0.0, "refresh_s": 5, "vary": ["batch[0][0]", "batch[1][0]"]}

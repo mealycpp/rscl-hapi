@@ -1,0 +1,8 @@
+[Unit]
+Description=HAPI L4 heal pass (declared self-repair rules only; manifest/heal.json)
+After=hapi-ingest.service
+[Service]
+Type=oneshot
+User=xilinx
+WorkingDirectory=/home/xilinx/hapi
+ExecStart=/usr/bin/python3 /home/xilinx/hapi/hapid/heal.py
