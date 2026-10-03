@@ -110,6 +110,63 @@ hapi referee                                        # score the four readiness s
 
 Campaigns run through `tools/matrix.sh` and are graded with `tools/grade_policy.py`; see `docs/OPERATOR.md`.
 
+## Command reference
+
+`hapi` is on the PATH of both masters. Commands marked ⚠ change the cluster or inject faults; run them only when that is the point.
+
+**Observe** (read-only)
+
+| Command | What it shows |
+|---|---|
+| `hapi status` | probe every node and print the verdict table (P S E D H M C per node) |
+| `hapi referee` | score the four readiness stacks (A, B, B+, HAPI) against the referee's own challenge |
+| `hapi jury` | who holds mastership, and with how many jurors |
+| `hapi plan` | what the reconciler *would* do; never acts |
+| `hapi profiles` | what the ledger knows per node: streak, measured latencies |
+
+**Jobs and windows**
+
+| Command | What it does |
+|---|---|
+| `hapi job check J.json` | validate a job spec (functions, graph, limits); runs nothing |
+| `hapi place J.json` | decide where a job would run, with every rejected cut explained; runs nothing |
+| `hapi submit J.json` | place, lease, challenge, run, check, record: one job with its proof |
+| `hapi stream S.json` | feed copies of a template job through submit; every outcome accounted for |
+| `hapi ingest serve \| push J.json [--wait] \| status ID` | the front door: producers push jobs, the stream drains them |
+| `hapi produce J.json --n N [--rate R]` | an external producer pushing windows through the door |
+| `hapi flightlog LOG.bin [--records K] [--speed S] [--dry]` | replay an ArduPilot log as attestation windows |
+
+**Evidence and audit** (read-only)
+
+| Command | What it gives |
+|---|---|
+| `hapi report [stream\|latest]` | one CSV row per window plus a JSON summary |
+| `hapi audit <job>\|random\|sample [K]\|log [N]` | re-derive every claim of a finished window on boards of the auditor's choosing |
+| `hapi blackbox csv [MSG] \| info` | the day's black box (`.hapi`, DataFlash layout; opens in MAVExplorer or Mission Planner) |
+| `hapi grade <stream>` | score a finished stream; counts answers that were wrong |
+| `hapi compare <A> <B>` | compare two campaign runs |
+
+**Membership and repair** ⚠
+
+| Command | What it does |
+|---|---|
+| `hapi node enroll <name> <addr> <role@ver>` | admit a node: install, probe, conformance, then commit |
+| `hapi node retire <name>` | remove a node cleanly |
+| `hapi window open N…` · `hapi window close` | declare nodes fabric-exclusive and enter enforce; leave it |
+| `hapi repair` | run the reconciler for real (needs an open window) |
+| `hapi clear N…` | lift a node's quarantine |
+| `hapi reboot N` | reboot a node, wait, show the boot hook's decision and the verdict |
+| `hapi repin agent` · `hapi repin role R@V K [--yes]` | redeploy and pin the lease agent; move a role artefact's pin |
+
+**Experiments** ⚠
+
+| Command | What it does |
+|---|---|
+| `hapi naive S.json` | the naive baseline: same door, no readiness, no check |
+| `hapi inject <action> [--dry]` | inject one fault (`sigstop`, `wrong`, `bootpy`, `reboot`) on an allowed node |
+| `hapi campaign <case> <policy> <N> [--phase T1:DUR]` | one controlled-interval run of a fault case against one policy |
+| `tools/matrix.sh` | a full campaign matrix (cases × policies × repetitions), graded by `tools/grade_policy.py` |
+
 ## Status
 
 Research code of the Reconfigurable Space Computing Lab. Private; license to be announced.
