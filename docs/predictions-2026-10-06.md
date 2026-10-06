@@ -7,3 +7,5 @@ Code: 55cc7f2 (HAPI-POOL, HAPI-CHECKSILENT, HAPI-FLUSH/WRONGINT/BLACKHOLE, HAPI-
 5. blackhole: as sigstop for the memory-bearing policies (the board is refuted on the first timeout with worker state S recorded); check-only, naive, readiness-only pay the timeout window after window.
 6. At least one "check raised" refutation across the sigstop and blackhole reps (the faulted board drafted as a checker before it is met as a stage board).
 Falsifiers: any accepted-wrong for hapi, check-only or check-memory; hapi clean on time < 97 %; lease-only wrongint accepted-wrong outside the before-lease bin.
+
+Amendment 2, Oct 6 13:55 PDT, before launch: code is d948619 (adds HAPI-STFLOOR: stage timeout floor 5 s, was 10 s). Blackhole smokes: floor 10 s -> 58/60 on time, max 17.4 s; floor 5 s -> 60/60, max 11.1 s. Prediction added: no window in any cell exceeds 15 s because of a single timeout; the per-stage worst case is the 5 s floor plus one re-placement (~8 s). PHASES=5:120 as in amendment 1.
