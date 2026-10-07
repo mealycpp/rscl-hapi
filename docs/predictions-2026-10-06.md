@@ -9,3 +9,7 @@ Code: 55cc7f2 (HAPI-POOL, HAPI-CHECKSILENT, HAPI-FLUSH/WRONGINT/BLACKHOLE, HAPI-
 Falsifiers: any accepted-wrong for hapi, check-only or check-memory; hapi clean on time < 97 %; lease-only wrongint accepted-wrong outside the before-lease bin.
 
 Amendment 2, Oct 6 13:55 PDT, before launch: code is d948619 (adds HAPI-STFLOOR: stage timeout floor 5 s, was 10 s). Blackhole smokes: floor 10 s -> 58/60 on time, max 17.4 s; floor 5 s -> 60/60, max 11.1 s. Prediction added: no window in any cell exceeds 15 s because of a single timeout; the per-stage worst case is the 5 s floor plus one re-placement (~8 s). PHASES=5:120 as in amendment 1.
+
+Amendment 3, Oct 6 18:45 PDT, before the chained runs (launch after the night campaign, same code d948619):
+7. Refresh sweep (2026-10-07-sweep-r30, -r120; sigstop + wrongsub; lease-only + hapi; REPS=2): HAPI's false-ready exposure per injected board grows with the refresh period, about R plus one referee sample (30 s), so r30 < r60 (tonight) < r120; the A, B and B+ stacks' exposure does not depend on R. Price: the p95 tail of on-time windows rises at r30 (the refresh probe runs twice as often).
+8. Rate sweep (2026-10-07-rate-s0.3, -s0.4, -s0.5; clean; hapi + lease-only; REPS=1): hapi stays 100 % on time at ×0.3 (2.5 s windows); the knee of the fixed dispatcher lies between ×0.4 and ×0.5, where the window period approaches the per-window wall (~2.2 s); lease-only's knee is one step later. Accepted-wrong stays 0.
