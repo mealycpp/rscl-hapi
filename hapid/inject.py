@@ -4,9 +4,11 @@
   hapi inject bootpy <board> [--dry]           restart the stock bootpy.service (reloads base.bit over khnum: the boot race)
   hapi inject reboot <board> [--dry]           unplanned reboot of one board
   hapi inject cluster-reboot [--dry]           unplanned reboot of all 8 khnum boards
-  hapi inject wrong <board> <secs> <all|subtle> [--dry]   responsive-but-wrong for <secs>: the service answers promptly,
-                                               digests corrupted (all: goldens too; subtle: only multi-job work) -- Type III
-  hapi inject wrong <board> --check            prove the board can NAT-redirect, touching no live traffic
+  hapi inject wrong <board> <secs> <all|subtle|int|blackhole> [--dry]   responsive-but-wrong for <secs>: the service answers
+                                               promptly, digests corrupted (all: goldens too; subtle: all but the pinned golden;
+                                               int: like subtle with probability 1/2 per request -- HAPI-WRONGINT;
+                                               blackhole: accepts, reads, never answers -- HAPI-BLACKHOLE) -- Type III
+  hapi inject wrong <board> --check            prove the board can NAT-redirect (and name its flow-flush tool), touching no live traffic
 Single-board actions are limited to khnum-b6 / khnum-b7 unless --any is given."""
 import sys as _sys, os as _os; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), ".")); import cfg
 import os, subprocess, sys, time
@@ -47,7 +49,7 @@ def main(argv):
         if "--check" in argv: remote = "cat > /tmp/hapi_wrongproxy.py && sudo python3 /tmp/hapi_wrongproxy.py --check %d" % port; secs = 0
         else:
             secs = float(a[2]); mode = a[3] if len(a) > 3 else "all"; gsha = ""
-            if mode == "subtle":   # the proxy lets exactly the role's known-answer golden through; everything else is corrupted
+            if mode in ("subtle", "int"):   # the proxy lets exactly the role's known-answer golden through; everything else is corrupted (int: with probability 1/2)
                 import hashlib, json as _j
                 g = (verdict._roles(execute.ROOT)(man["assignments"][n]["role"])["golden"] or {}).get("h2") or {}
                 if g.get("file"): g = dict(g, **_j.load(open(os.path.join(execute.ROOT, g["file"]))))

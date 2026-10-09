@@ -2,7 +2,7 @@
 """Campaign runner: one case, one dispatcher, N windows, the fault at window N/3; services paused meanwhile and restored after.
   hapi campaign <case> <hapi|naive|readiness-only|lease-only|check-only> <N> [--rate R] [--inflight K] [--board B] [--template T] [--phase T1:DUR]
                                                                           [--log FLIGHT.bin --records K --speed S]   (workload = replayed flight log)
-      case: clean | sigstop | bootpy | reboot | wrong | wrongsub | cluster-reboot
+      case: clean | sigstop | bootpy | reboot | wrong | wrongsub | wrongint | blackhole | cluster-reboot
       --phase T1:DUR (HAPI-PHASE, controlled interval): wait for the next evidence refresh of the target board (t0), start the
       windows at t0, inject at t0+T1 for DUR seconds (sigstop / wrong / wrongsub only). The fault interval is recorded absolutely
       so the offline grader can bin every window by its overlap with [t_f, t_e).
@@ -52,7 +52,7 @@ def main(argv):
     # HAPI-AUTOBOARD (Sep 23): "auto" = inject where the work is -- at injection time, the khnum board carrying the most
     # stages in this stream so far (the placer ranks a board with fault history last, so a fixed target can sit idle: N=0).
     # Only for self-clearing faults; bootpy/reboot stay on b6/b7.
-    if board.startswith("auto") and case not in ("sigstop", "wrong", "wrongsub", "clean"): print("--board auto is only for sigstop/wrong/wrongsub"); return 2
+    if board.startswith("auto") and case not in ("sigstop", "wrong", "wrongsub", "wrongint", "blackhole", "clean"): print("--board auto is only for sigstop/wrong/wrongsub/wrongint/blackhole"); return 2
     auto_stage = board.split(":", 1)[1] if board.startswith("auto:") else None   # auto:t -> the node carrying stage t (the AUP running the tree)
     tpl = opt("--template", os.path.join(ROOT, "jobs", "examples", "window8_tree.json"))
     phase = opt("--phase", None); ph = None; refresh = float(opt("--refresh", 60))   # HAPI-SWEEP: evidence refresh period for F4 (30/60/120)
@@ -66,7 +66,7 @@ def main(argv):
         try: rate = N / max(1.0, float(pr.stdout.split("window period ")[1].split(" s")[0]) * N)    # windows per second from the log, for the fault timing
         except Exception: pass
     if phase:
-        if case not in ("sigstop", "wrong", "wrongsub", "wrongall"): print("--phase needs a fault with a duration (sigstop/wrong/wrongsub), not %s" % case); return 2
+        if case not in ("sigstop", "wrong", "wrongsub", "wrongint", "blackhole", "wrongall"): print("--phase needs a fault with a duration (sigstop/wrong/wrongsub/wrongint/blackhole), not %s" % case); return 2
         t1, dur = (float(x) for x in phase.split(":")); ph = {"t1": t1, "dur": dur}
         if N / rate < t1 + dur + 5: print("CAMPAIGN WARN: %d windows at %.2f/s last %.0f s < t1+dur+5 = %.0f s; the fault outlives the windows" % (N, rate, N / rate, t1 + dur + 5), flush=True)
     if not os.path.isfile(tpl): print("no such template: %s" % tpl); return 2
@@ -129,7 +129,8 @@ def main(argv):
         t_fault = time.time()
         if ph: ph["t_f"] = t_fault; ph["t_e"] = t_fault + ph["dur"]
         inj = {"sigstop": ["sigstop", board, d_s], "bootpy": ["bootpy", board], "reboot": ["reboot", board], "cluster-reboot": ["cluster-reboot"],
-               "wrong": ["wrong", board, d_s, "all"], "wrongsub": ["wrong", board, d_s, "subtle"], "wrongall": []}[case]
+               "wrong": ["wrong", board, d_s, "all"], "wrongsub": ["wrong", board, d_s, "subtle"], "wrongint": ["wrong", board, d_s, "int"],
+               "blackhole": ["wrong", board, d_s, "blackhole"], "wrongall": []}[case]
         if case == "wrongall": irc, trc = _commonmode(targets, d_s)
         else: irc = sh(" ".join([os.path.join(ROOT, "bin", "hapi"), "inject"] + inj + (["--any"] if board not in ("khnum-b6", "khnum-b7") else [])))
         if irc not in (0, 124): print("CAMPAIGN WARN: inject rc=%d (no fault applied); run will be marked, not counted" % irc, flush=True)

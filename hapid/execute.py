@@ -59,7 +59,7 @@ def _occupy(board, delta):
         except Exception: pass
 
 GOLDEN_TMIN = float(os.environ.get("HAPI_GOLDEN_TIMEOUT_MIN_S", 3.0))
-STAGE_TMIN = float(os.environ.get("HAPI_STAGE_TIMEOUT_MIN_S", 10.0))
+STAGE_TMIN = float(os.environ.get("HAPI_STAGE_TIMEOUT_MIN_S", 5.0))   # HAPI-STFLOOR (Oct 6): 5 s, was 10 s (Sep 21, for a 30 s deadline); at 15 s the floor must leave room for one re-placement. Still 20x an R2 run median
 def stage_timeout(n, impl, deadline_s):
     """HAPI-STIME: how long one request may take on this board before it counts as refused. A board that reboots
     mid-request never answers; waiting the whole window deadline for it (Sep 21 smoke: 'deadline 30s exceeded with
@@ -84,18 +84,32 @@ def golden_now(man, n, r):
 # challenge occupies the lanes the job will occupy (both workers assign a request's jobs to lanes by position).
 # Roles without a twin (aten sign/root/verify) get a fresh SHAKE wave of the same width on the same lanes, then the pinned
 # KAT is skipped. HAPI_CHALLENGE=fixed restores the pinned KAT for comparison.
+# HAPI-POOL (Oct 5): the khnum twin (pure-Python Ascon, ~9.4 ms per lane on this A53) no longer runs here, in the
+# challenge thread, under the dispatcher's interpreter lock with every other leaf stage of the window: pool.py computes
+# (input, answer) pairs ahead of time in its own process and this function draws w of them, each used once. The input is
+# as random and as unseen by the node as before; what is sent and how it is checked are unchanged. A short stock is made
+# up inline, as before, and `stats` (when given) records the split: twin_ms, wall_ms, pool=[hit, miss]. The ledger's
+# `ms` stays the request alone, as it always was (26 Sep: ~90 ms on an R2 board).
 CHALLENGE_MODE = os.environ.get("HAPI_CHALLENGE", "fresh")
-def fresh_challenge(man, n, im, w, r):
+def fresh_challenge(man, n, im, w, r, stats=None):
     if CHALLENGE_MODE != "fresh": return golden_now(man, n, r)
     host = _host(man, n); port = _port(man, n)[0]; w = max(1, int(w or 1)); fixed = False
+    S = stats if stats is not None else {}; t0 = time.time()
     if im.get("op") == "jobs" and im.get("msg_bytes") and "cxof" in str(im.get("software_twin", "")).lower():
-        import cxof_twin
-        jobs = [[os.urandom(int(im["msg_bytes"])).hex(), "hapi-fresh"] for _ in range(w)]
-        req = {"jobs": jobs}; key = "res"; exp = [cxof_twin.cxof(bytes.fromhex(h), cs.encode()).hex() for h, cs in jobs]
+        import cxof_twin, pool
+        mb = int(im["msg_bytes"]); cs = "hapi-fresh"
+        got = pool.draw(mb, cs, w); _t = time.time()
+        jobs = [[h, cs] for h, _e in got]; exp = [e for _h, e in got]
+        for _ in range(w - len(got)):          # stock short (first window, pool off, child dead): inline, as before, and say so
+            m = os.urandom(mb); jobs.append([m.hex(), cs]); exp.append(cxof_twin.cxof(m, cs.encode()).hex())
+        S["twin_ms"] = round((time.time() - _t) * 1000, 1); S["pool"] = [len(got), w - len(got)]
+        req = {"jobs": jobs}; key = "res"
     elif im.get("op") in ("wave", "sign", "root", "verify", "sphincs"):
         import shake_twin
+        _t = time.time()
         jobs = [{"mode": 1, "iters": 1, "a_hex": os.urandom(32).hex(), "b_hex": os.urandom(32).hex()} for _ in range(w)]
         req = {"op": "wave", "jobs": jobs}; key = "results_hex"; exp = [shake_twin.golden(j) for j in jobs]
+        S["twin_ms"] = round((time.time() - _t) * 1000, 1)   # hashlib SHAKE: microseconds; recorded so the two twins compare
     else:
         return golden_now(man, n, r)
     g = (r.get("golden") or {}).get("h2") or {}; tmo = float(g.get("timeout_s", 10)) if isinstance(g, dict) else 10.0
@@ -103,6 +117,7 @@ def fresh_challenge(man, n, im, w, r):
     if med: tmo = min(tmo, max(GOLDEN_TMIN, 10.0 * med / 1000.0))
     _pace(host, gap=max(0.004, float(im.get("min_gap_ms") or 0) / 1000.0))
     resp, ms = verdict.txn(host, port, req, timeout=tmo)
+    S["wall_ms"] = round((time.time() - t0) * 1000, 1)       # the whole challenge as this thread saw it: twin + pace + request
     got = resp.get(key) if isinstance(resp, dict) else None
     if got is None: return False, "FRESH no result: %s" % str(resp)[:80], ms
     if list(got) != exp:
@@ -245,11 +260,17 @@ def worker_state(node, man=None):
     except Exception:
         return None, None
 def suspect(node, why):
-    """Refute a board for the whole dispatcher. A TIMEOUT is ambiguous -- a board busy behind other windows' work also
-    times out (Sep 21 smoke3: healthy pynq-khnum refuted at 5 s, aup1 lost as a verifier) -- so a timeout alone does
-    not refute: the window that saw it still moves its stage (banned), but other windows keep the board. Definitive
-    refusals refute: a wrong known answer, a cross-check mismatch, a failed run, a refused or unreachable connection,
-    and (HAPI-SILENT) a timeout on a worker whose OS reports it stopped, zombie or gone."""
+    """Refute a board for the whole dispatcher. Definitive refusals refute: a wrong known answer, a cross-check mismatch,
+    a failed run, a refused or unreachable connection -- and, since HAPI-TIMEOUT (Oct 6), a timeout at use.
+    History: a timeout was ambiguous (Sep 21 smoke3: healthy pynq-khnum refuted at 5 s, aup1 lost as a verifier), then
+    HAPI-SILENT (Sep 25) refuted only when the board's OS reported the worker stopped/zombie/gone. That rule cannot name a
+    worker that is alive and hung (HAPI-BLACKHOLE: process running, port accepting, nothing ever answered): every window
+    paid the timeout and the next drafted the board again. Since Sep 21 the timeouts are 10x the board's own verified
+    median (never under 3 s for a challenge, 10 s for a stage): a board that cannot answer within ten times its own
+    record is not capable for this deadline, busy or hung, and the capability predicate C(t, x, d) says so. So a timeout
+    refutes, until evidence received after the refutation says READY (at most one refresh period). The OS state is
+    still asked for and RECORDED in the reason (busy S/R vs stopped T/Z) so the price of refuting a merely busy board,
+    F_N, is countable from the record."""
     if not node: return
     w = str(why)
     with _slock:
@@ -257,9 +278,7 @@ def suspect(node, why):
     unreachable = any(x in w.lower() for x in ("refused", "no route", "connect to host", "ssh:", "unreachable"))   # sshd itself not answering: the host is gone, not busy
     if any(a in w for a in _AMBIG) and not unreachable:
         st, unit = worker_state(node)
-        if st not in SILENT:
-            sys.stderr.write("ambiguous at use (not refuted): %s %s (worker state %s)\n" % (node, w[:120], st)); sys.stderr.flush(); return
-        w = "silent: %s state %s after %s" % (unit, st, w[:80])
+        w = ("silent: %s state %s after %s" % (unit, st, w[:80])) if st in SILENT else ("timeout at use (worker state %s): %s" % (st, w[:80]))
     with _slock: SUSPECT[node] = (time.time(), w[:160])
     sys.stderr.write("refuted at use: %s %s\n" % (node, w[:120])); sys.stderr.flush()
 def screened(rows):
@@ -329,7 +348,8 @@ def run_node(jobspec, jid, k, node, impl, fn_input, man, rows, d, out=print, w_e
     gbox = {}; pol = policy(); CHALLENGE = pol in ("hapi", "lease-only"); CHECK = pol in ("hapi", "check-only", "check-memory")
     def _g():
         if not CHALLENGE: gbox["v"] = (True, "skipped: policy %s" % pol, None); return
-        try: gbox["v"] = fresh_challenge(man, node, im, w, r)
+        st = gbox["stats"] = {}              # HAPI-POOL: where the challenge's time went (twin_ms, wall_ms, pool=[hit, miss])
+        try: gbox["v"] = fresh_challenge(man, node, im, w, r, stats=st)
         except Exception as e: gbox["v"] = (False, "golden transport: %r" % (e,), None)
     gth = threading.Thread(target=_g, daemon=True); gth.start(); t_g = time.time()
     while True:   # a sibling graph node may hold this board for a moment: wait, don't fail
@@ -345,7 +365,7 @@ def run_node(jobspec, jid, k, node, impl, fn_input, man, rows, d, out=print, w_e
     try:
         gth.join()
         if time.time() - t_g > 2.0: _g()   # the lease waited on a busy board: the golden must describe the board at use
-        gok, gnote, gms = gbox["v"]; prov["pre_dispatch_golden"] = {"ok": gok, "ms": gms} if CHALLENGE else {"ok": None, "skipped": pol}; tick("golden")
+        gok, gnote, gms = gbox["v"]; prov["pre_dispatch_golden"] = dict({"ok": gok, "ms": gms}, **(gbox.get("stats") or {})) if CHALLENGE else {"ok": None, "skipped": pol}; tick("golden")
         if not gok:
             out("WITHDRAWN %s: pre-dispatch golden failed on %s (%s)" % (lid, node, gnote))
             ledger.append("golden", node=node, role=spec, ok=False, ms=gms); suspect(node, "golden: %s" % str(gnote)[:80])
@@ -361,6 +381,8 @@ def run_node(jobspec, jid, k, node, impl, fn_input, man, rows, d, out=print, w_e
         if not CHECK: prov["verify_skipped"] = pol            # HAPI-POLICY: the answer is accepted as returned; the offline oracle grades it
         elif cc == "cross-verify":
             others = [n for n in man["assignments"] if n != node and man["assignments"][n].get("role") == spec and rows.get(n, {}).get("ready")]
+            if pol != "check-only":   # HAPI-CHECKSILENT: a checker refuted since this window was placed is not drafted again (check-only has no memory)
+                with _slock: others = [n for n in others if n not in SUSPECT]
             if not others and im.get("verify_by") == "verify":
                 # HAPI-SELFVERIFY: a signature with no second AUP READY is verified on the signer itself (root from its own
                 # root_leaf). It catches a broken chain or tree; it cannot catch a lying board, so the window is delivered
@@ -387,23 +409,43 @@ def run_node(jobspec, jid, k, node, impl, fn_input, man, rows, d, out=print, w_e
                     b = build(n); ratio = (VERIFYING.get(n, 0) + INFLIGHT.get(n, 0)) / float(_cap(man, n, jobspec["graph"]["nodes"][k]["fn"], impl))
                     return (int(ratio * 4), not (b is not None and mine is not None and b != mine), ratio, _r.random())
                 others.sort(key=_vk)
-                vnode = others[0]; _vbusy(vnode, vw)
+                vnode = others[0]; _vbusy(vnode, vw); _ve = None
                 try: r2, vms = run_fn(man, vnode, im, fn_input, timeout=stage_timeout(vnode, impl, jobspec["deadline_s"]))
+                except (OSError, RuntimeError) as e: _ve = e      # transport: the CHECKER's fault, handled below
                 finally: _vbusy(vnode, -vw)
-                res2 = {kk: v for kk, v in r2.items() if kk not in ("ok", "t_worker_ms", "t_ms")}
-                rk = im.get("result_key"); verified = (res2.get(rk) == result.get(rk)) if rk else (res2 == result); prov["verifier_build_differs"] = build(vnode) != mine
-                if verified is False:
-                    # HAPI-ARBITER: two boards disagree and either may be the liar (Sep 21 smoke4: a corrupted verifier
-                    # made honest boards look wrong, got them refuted, and was never suspected itself). The master's
-                    # software twin decides: whoever disagrees with it is refuted; a correct stage result is kept.
+                if _ve is not None:
+                    # HAPI-CHECKSILENT (Oct 6; 26 Sep refresh sweep: 7 of HAPI's 15 misses). A checker that never answered
+                    # raised out of the stage, the STAGE board was blamed ("stage raised: TimeoutError", ambiguous), the
+                    # stage's correct work was thrown away and redone elsewhere, and the stopped checker, never named,
+                    # was drafted again by the next stage. Now the checker is named to the same rules as a stage board
+                    # (a timeout -> HAPI-SILENT asks its OS; a refused connection -> definitive), the stage's answer is
+                    # kept, and the master's software twin decides it, exactly as when no peer is READY (HAPI-TWIN).
+                    suspect(vnode, "check raised: %r" % (_ve,)); prov["checker_failed"] = {"node": vnode, "why": repr(_ve)[:120]}
                     tv = twin_verify(im, fn_input, result)
-                    if tv is True:
-                        suspect(vnode, "cross-check answer disagreed with the software twin"); verified = True
-                        prov["arbiter"] = {"twin": "stage correct", "liar": vnode}
-                    elif tv is False:
-                        prov["arbiter"] = {"twin": "stage wrong", "liar": node}
+                    if tv is None: raise _ve                        # no twin for this function: as before
+                    verified, vnode, vms = tv, "master-twin", None; prov["verified_by_twin"] = True
+                else:
+                    res2 = {kk: v for kk, v in r2.items() if kk not in ("ok", "t_worker_ms", "t_ms")}
+                    rk = im.get("result_key"); verified = (res2.get(rk) == result.get(rk)) if rk else (res2 == result); prov["verifier_build_differs"] = build(vnode) != mine
+                    if verified is False:
+                        # HAPI-ARBITER: two boards disagree and either may be the liar (Sep 21 smoke4: a corrupted verifier
+                        # made honest boards look wrong, got them refuted, and was never suspected itself). The master's
+                        # software twin decides: whoever disagrees with it is refuted; a correct stage result is kept.
+                        tv = twin_verify(im, fn_input, result)
+                        if tv is True:
+                            suspect(vnode, "cross-check answer disagreed with the software twin"); verified = True
+                            prov["arbiter"] = {"twin": "stage correct", "liar": vnode}
+                        elif tv is False:
+                            prov["arbiter"] = {"twin": "stage wrong", "liar": node}
             elif im.get("verify_by") == "verify":
-                vnode = others[0]; verified, vms = verify_cross(man, jobspec, node, fn_input, result, vnode)
+                vnode = others[0]
+                try: verified, vms = verify_cross(man, jobspec, node, fn_input, result, vnode)
+                except (OSError, RuntimeError) as e:
+                    # HAPI-CHECKSILENT for signatures: the verifying AUP failed, not the signer -> name it, then verify
+                    # on the signer itself, delivered flagged degraded (HAPI-SELFVERIFY), never silently.
+                    suspect(vnode, "check raised: %r" % (e,)); prov["checker_failed"] = {"node": vnode, "why": repr(e)[:120]}
+                    verified, vms = verify_cross(man, jobspec, node, fn_input, result, node); vnode = node + "(self)"
+                    prov["verified_by_self"] = True; degraded_verify = True
             else: verified = None   # software-reference / self: no second party yet
         elif cc == "software-reference": verified = None
         else: verified = True

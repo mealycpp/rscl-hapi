@@ -11,8 +11,13 @@ Categories (per window):
   migrated         delivered on time and correct after at least one stage was moved off a board
   correct          delivered on time and correct, first placement
   lost-other       not delivered for another reason (reported, never folded into a category)
-N (stale-authority events) = windows whose active interval overlapped the fault interval [t_f, t_e) AND that used the
-faulted board in any attempt. Phase bin per exposed window from the board stage's lease time t_l:
+Two denominators (HAPI-DENOM, Oct 6; two reviewers asked why N differs per policy):
+  overlapping  PRIMARY: every window whose active interval overlapped the fault interval [t_f, t_e) -- the same N for every
+               policy in a cell. A policy that keeps work off the faulted board shows up as 'correct'/'migrated' with a low
+               'touched' count, not as a smaller N. P(accepted-wrong) and its Wilson interval are over this N.
+  touched      the 26 Sep definition (stale-authority events): overlapping AND used the faulted board in any attempt.
+               Kept as the second table; it is what the phase bins are over.
+Phase bin per touched window from the board stage's lease time t_l:
   before-lease (t_f <= t_l < t_e), after-lease (t_l < t_f), cleared (t_e <= t_l)."""
 import json, os, sys, collections, math
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "hapid"))
@@ -99,7 +104,7 @@ def main(argv):
         except ValueError: continue
         if c.get("stream") and t_lo - 5 <= float(c.get("t", 0)) <= t_hi + 5: runs.append(c)
     print("campaign: %s   runs in progress.jsonl: %d   matched in log.jsonl: %d" % (folder, nruns, len(runs)))
-    T = collections.defaultdict(lambda: collections.Counter()); EXP = collections.defaultdict(lambda: collections.Counter())
+    T = collections.defaultdict(lambda: collections.Counter()); EXP = collections.defaultdict(lambda: collections.Counter()); OVL = collections.defaultdict(lambda: collections.Counter())
     BIN = collections.defaultdict(lambda: collections.Counter()); missing = 0; detail = []
     for c in runs:
         pol = c["mode"]; case = c["case"]; board = c.get("board"); ph = c.get("phase") or {}
@@ -114,16 +119,25 @@ def main(argv):
             if truth is None: missing += 1; truth = []
             cat = classify(w, truth); T[(case, pol)][cat] += 1; T[(case, pol)]["n"] += 1
             t0w = float(w.get("t_in") or w.get("t") or 0); t1w = t0w + float(w.get("latency_s") or 0)
-            exposed = bool(t_f) and case != "clean" and t0w <= t_e and t1w >= t_f and board in board_attempts(w)
+            overlap = bool(t_f) and case != "clean" and t0w <= t_e and t1w >= t_f
+            exposed = overlap and board in board_attempts(w)        # "touched": the 26 Sep N
+            if overlap:
+                OVL[(case, pol)][cat] += 1; OVL[(case, pol)]["N"] += 1; OVL[(case, pol)]["touched"] += 1 if exposed else 0
             if exposed:
                 EXP[(case, pol)][cat] += 1; EXP[(case, pol)]["N"] += 1
                 tl = lease_time(w, board)
                 if tl is None: tl = t0w          # refused / migrated-off / naive: no provenance on the faulted board -> the window's start (first lease follows within ~1 s)
                 b = "before-lease" if t_f <= tl < t_e else "after-lease" if tl < t_f else "cleared"
                 BIN[(case, pol, b)][cat] += 1; BIN[(case, pol, b)]["N"] += 1
-            detail.append({"case": case, "policy": pol, "run": c["stream"], "board": board, "phase": ph.get("t1"), "job": w.get("job"), "seq": w.get("seq"), "cat": cat, "exposed": exposed,
+            detail.append({"case": case, "policy": pol, "run": c["stream"], "board": board, "phase": ph.get("t1"), "job": w.get("job"), "seq": w.get("seq"), "cat": cat, "exposed": exposed, "overlap": overlap,
                            "bin": (b if exposed else None), "t_in": t0w, "latency_s": w.get("latency_s"), "t_f": t_f, "t_e": t_e, "t_r": ph.get("t_r"), "replaced": bool(w.get("replaced")), "status": w.get("status")})
-    print("\nT2 -- exposed windows only (N = stale-authority events: overlapped [t_f,t_e) and used %s)" % "the faulted board")
+    print("\nT2 -- every window overlapping [t_f,t_e): the same N for every policy; 'touched' = used the faulted board in any attempt")
+    print("%-9s %-15s %5s %7s %6s %6s %6s %6s %6s %6s   %s" % ("case", "policy", "N", "touched", "acc-wr", "refusd", "dl-mis", "migrtd", "corrct", "other", "P(accepted-wrong) Wilson 95%"))
+    for (case, pol), t in sorted(OVL.items()):
+        lo, hi = wilson(t["accepted-wrong"], t["N"])
+        print("%-9s %-15s %5d %7d %6d %6d %6d %6d %6d %6d   %.3f [%.3f, %.3f]" % (case, pol, t["N"], t["touched"], t["accepted-wrong"], t["refused"], t["deadline-missed"], t["migrated"], t["correct"], t["lost-other"],
+              t["accepted-wrong"] / t["N"], lo, hi))
+    print("\nT2 (26 Sep definition) -- touched windows only (N = stale-authority events: overlapped [t_f,t_e) and used %s)" % "the faulted board")
     print("%-9s %-15s %5s %6s %6s %6s %6s %6s %6s   %s" % ("case", "policy", "N", "acc-wr", "refusd", "dl-mis", "migrtd", "corrct", "other", "P(accepted-wrong) Wilson 95%"))
     for (case, pol), t in sorted(EXP.items()):
         lo, hi = wilson(t["accepted-wrong"], t["N"])
@@ -139,7 +153,7 @@ def main(argv):
         print("%-9s %-15s %5d %6d %6d %6d %6d %6d %6d" % (case, pol, t["n"], t["accepted-wrong"], t["refused"], t["deadline-missed"], t["migrated"], t["correct"], t["lost-other"]))
     if missing: print("\n%d delivered window(s) had no result file (not graded as wrong; counted by status only)" % missing)
     print("\nnaive is graded from its inline results; stream policies from /results; the oracle is the software twin (no board)")
-    if want_json: json.dump({"T2": {"%s/%s" % k: dict(v) for k, v in EXP.items()}, "bins": {"%s/%s/%s" % k: dict(v) for k, v in BIN.items()}, "all": {"%s/%s" % k: dict(v) for k, v in T.items()}, "windows": detail}, open(want_json, "w"), indent=1)
+    if want_json: json.dump({"T2_overlap": {"%s/%s" % k: dict(v) for k, v in OVL.items()}, "T2": {"%s/%s" % k: dict(v) for k, v in EXP.items()}, "bins": {"%s/%s/%s" % k: dict(v) for k, v in BIN.items()}, "all": {"%s/%s" % k: dict(v) for k, v in T.items()}, "windows": detail}, open(want_json, "w"), indent=1)
     return 0
 
 if __name__ == "__main__": sys.exit(main(sys.argv[1:]))

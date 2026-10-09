@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""HAPI-SILENT: a timeout refutes a board only when its OS says the worker is stopped / zombie / gone.
+"""HAPI-SILENT + HAPI-TIMEOUT (Oct 6): a timeout at use refutes; the worker's OS state is recorded in the reason
+(stopped / zombie / gone -> "silent", running / sleeping / unknown -> "timeout at use (worker state ...)").
 No board, no network: worker_state is stubbed. Run: python3 tests/test_silent.py"""
 import os, sys, tempfile, time
 os.environ.setdefault("HAPI_STATE", tempfile.mkdtemp()); os.environ.setdefault("HAPI_EVIDENCE", tempfile.mkdtemp())
@@ -24,19 +25,19 @@ check("stopped (T): refuted", "b1" in execute.SUSPECT)
 check("stopped (T): reason carries unit and state", "silent: khnum-node.service state T" in execute.SUSPECT["b1"][1])
 check("stopped (T): the OS was asked once", ASKED == ["b1"])
 
-# 2. sleeping / running worker + timeout -> ambiguous, as before
+# 2. sleeping / running worker + timeout -> refuted too (HAPI-TIMEOUT), the state recorded so F_N is countable
 for st in ("S", "R", "D"):
     reset(); execute.worker_state = stub(st); execute.suspect("b1", TMO)
-    check("%s: timeout stays ambiguous" % st, "b1" not in execute.SUSPECT)
+    check("%s: timeout refutes, state recorded" % st, "b1" in execute.SUSPECT and "timeout at use (worker state %s)" % st in execute.SUSPECT["b1"][1])
 
 # 3. zombie / no main pid -> refuted
 for st in ("Z", "nopid"):
     reset(); execute.worker_state = stub(st); execute.suspect("b1", TMO)
     check("%s: refuted" % st, "b1" in execute.SUSPECT)
 
-# 4. could not ask (ssh failed / no unit) -> ambiguous (never refute on no evidence)
+# 4. could not ask (ssh failed / no unit) -> the timeout itself is the evidence: refuted, state None recorded
 reset(); execute.worker_state = stub(None); execute.suspect("b1", TMO)
-check("unknown state: ambiguous", "b1" not in execute.SUSPECT)
+check("unknown state: refuted, recorded as None", "b1" in execute.SUSPECT and "worker state None" in execute.SUSPECT["b1"][1])
 
 # 5. definitive reasons never consult the OS
 for why in ("golden: FRESH MISMATCH lanes [0] of 14", "cross-check mismatch vs b2", "run failed", "lease error: ssh: connect to host b1 port 22: Connection refused"):

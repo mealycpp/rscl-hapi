@@ -120,7 +120,7 @@ check("golden timeout = max(3 s, 10x median 120 ms) = 3.0 s (was 10 s), got %s" 
 
 # ---- HAPI-STIME: a stage on a board that stops answering times out long before the window deadline
 m.ledger.profile = lambda n, impl, recs=None: (150.0, 40) if impl == "lanes" else (None, 0)
-check("stage timeout = max(10 s, 10x 150 ms) = 10 s, not the 30 s deadline", m.stage_timeout("b1", "lanes", 30) == 10.0)
+check("stage timeout = max(5 s, 10x 150 ms) = 5 s (HAPI-STFLOOR), not the 30 s deadline", m.stage_timeout("b1", "lanes", 30) == 5.0)
 check("no profile yet -> the deadline (unchanged behaviour)", m.stage_timeout("b1", "other", 30) == 30.0)
 m.ledger.profile = lambda n, impl, recs=None: (9000.0, 5)
 check("a slow implementation keeps its own margin, capped at the deadline", m.stage_timeout("b1", "lanes", 30) == 30.0)
@@ -166,11 +166,12 @@ rec = execute.run_graph(JOB, "jm", MAN, rows_now(time.time() - 10), out=out.appe
 check("stage moved alone when no whole cut fits (status %s, nodes %s)" % (rec["status"], {k: v.get("node") for k, v in rec["nodes"].items()}),
       rec["status"] == "DONE" and all(v.get("node") != "b1" for v in rec["nodes"].values()))
 placer.ok_for = _ok_for; placer.place = fake_place
-# ---- a timeout alone does not refute a board for everyone; a definitive refusal does
-execute.SUSPECT.clear()
+# ---- HAPI-TIMEOUT (Oct 6): a timeout at use refutes, its worker state recorded; a definitive refusal refutes as before
+execute.SUSPECT.clear(); execute.worker_state = lambda node, man=None: ("S", "khnum-node.service")
 execute.suspect("b2", "stage raised: TimeoutError('timed out')")
 execute.suspect("b3", "golden transport: timeout('timed out')")
-check("timeouts are ambiguous: board stays available to other windows", "b2" not in execute.SUSPECT and "b3" not in execute.SUSPECT)
+check("timeouts refute (state recorded)", "b2" in execute.SUSPECT and "b3" in execute.SUSPECT and "worker state S" in execute.SUSPECT["b2"][1])
+execute.SUSPECT.clear()
 execute.suspect("b2", "golden: KAT MISMATCH got=deadbeef"); execute.suspect("b3", "stage raised: ConnectionRefusedError(111, 'Connection refused')")
 check("wrong known answer / refused connection refute", "b2" in execute.SUSPECT and "b3" in execute.SUSPECT)
 # ---- HAPI-ARBITER: honest stage, lying verifier -> twin keeps the result and refutes the verifier

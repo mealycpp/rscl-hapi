@@ -39,7 +39,7 @@ fi
 for rep in $(seq 1 $REPS); do
   if [ -n "$BOARD" ]; then board=$BOARD; elif [ $((rep % 2)) -eq 1 ]; then board=khnum-b6; else board=khnum-b7; fi   # BOARD=auto: inject where the work is (campaign picks)
   for combo in $(for c in $CASES; do for s in $STACKS; do
-        case $c in sigstop|wrong|wrongsub) for p in ${PHASES:-none}; do echo "$c|$s|$p"; done;; *) echo "$c|$s|none";; esac; done; done | shuf); do
+        case $c in sigstop|wrong|wrongsub|wrongint|blackhole) for p in ${PHASES:-none}; do echo "$c|$s|$p"; done;; *) echo "$c|$s|none";; esac; done; done | shuf); do
     [ -f /tmp/matrix.stop ] && { echo "stop file: ending after $run runs"; break 2; }
     cs=${combo%%|*}; rest=${combo#*|}; st=${rest%%|*}; ph=${rest##*|}; run=$((run+1))
     pha=""; [ "$ph" != "none" ] && pha="--phase $ph"

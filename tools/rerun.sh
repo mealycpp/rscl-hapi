@@ -3,7 +3,7 @@
 # responsive-but-wrong cases added, plus the referee sampler. Output: docs/campaigns/2026-09-21-after/
 set -e
 cd ~/hapi
-python3 tests/test_execute_refute.py > /tmp/t1.log 2>&1 && python3 tests/test_wrongproxy.py > /tmp/t2.log 2>&1 && python3 tests/test_policy.py > /tmp/t3.log 2>&1 && python3 tests/test_fresh.py > /tmp/t4.log 2>&1 && python3 tests/test_silent.py > /tmp/t5.log 2>&1 || { echo "TESTS FAILED"; cat /tmp/t1.log /tmp/t2.log /tmp/t3.log /tmp/t4.log /tmp/t5.log | grep -E 'FAIL|Error'; exit 1; }
+python3 tests/test_execute_refute.py > /tmp/t1.log 2>&1 && python3 tests/test_wrongproxy.py > /tmp/t2.log 2>&1 && python3 tests/test_policy.py > /tmp/t3.log 2>&1 && python3 tests/test_fresh.py > /tmp/t4.log 2>&1 && python3 tests/test_silent.py > /tmp/t5.log 2>&1 && python3 tests/test_pool.py > /tmp/t6.log 2>&1 && python3 tests/test_checksilent.py > /tmp/t7.log 2>&1 || { echo "TESTS FAILED"; cat /tmp/t1.log /tmp/t2.log /tmp/t3.log /tmp/t4.log /tmp/t5.log /tmp/t6.log /tmp/t7.log | grep -E 'FAIL|Error'; exit 1; }
 echo "tests: PASS"
 ./bin/hapi inject wrong khnum-b6 --check && ./bin/hapi inject wrong khnum-b7 --check || { echo "NAT redirect unavailable on a fault board: run without wrong/wrongsub (CASES env)"; exit 1; }
 if pgrep -f tools/matrix.sh >/dev/null; then echo "a matrix is still running: wait for it or touch /tmp/matrix.stop"; exit 1; fi
