@@ -335,6 +335,12 @@ Mohamed El-Hadedy. NG-RES 2027, Selected Workshop Proceedings from HiPEAC 2027 (
 }
 ```
 
+## License
+
+Copyright © 2026 Mohamed El-Hadedy, Reconfigurable Space Computing Lab (RSCL), California State Polytechnic University, Pomona. **All rights reserved.**
+
+This repository is published so the paper's results can be read and examined. You may view it, and run it unmodified to examine or reproduce those results for non-commercial academic review. Copying, redistribution, modification, derivative works, and commercial or operational use need prior written permission. See [`LICENSE`](LICENSE). The vendored Ascon reference (`hapid/ascon_ref.py`) keeps its own license.
+
 ## Acknowledgments
 
 The Reconfigurable Space Computing Lab (RSCL@CPP) gratefully acknowledges the support of its sponsors.

@@ -1,0 +1,41 @@
+HAPI: Holistic Assurance of Platform Integrity
+Copyright (c) 2026 Mohamed El-Hadedy,
+Reconfigurable Space Computing Lab (RSCL), California State Polytechnic
+University, Pomona.
+
+All rights reserved.
+
+1. No license is granted except as stated here. This repository is published
+   so that the results of the paper "HAPI: Holistic Assurance of Platform
+   Integrity for False-Ready Nodes in FPGA Clusters" (NG-RES 2027) can be
+   read and examined.
+
+2. You may view the contents of this repository, and you may download and
+   run them unmodified for the sole purpose of examining or reproducing the
+   results of the paper for non-commercial academic review.
+
+3. Without prior written permission from the copyright holders, you may not:
+   (a) copy, redistribute, sublicense, sell or publish these materials or
+       any part of them, beyond what clause 2 allows;
+   (b) modify them or create derivative works from them;
+   (c) use them, or anything derived from them, in a product, a service or
+       any commercial or operational setting;
+   (d) use them to train, fine-tune or evaluate a machine-learning model;
+   (e) remove or alter this notice.
+
+4. If you refer to these materials in published work, cite the paper named
+   in clause 1.
+
+5. Third-party material keeps its own terms. hapid/ascon_ref.py is the
+   official Ascon reference implementation, vendored unmodified from
+   https://github.com/meichlseder/pyascon, and is governed by that project's
+   license, not by this notice.
+
+6. Rights held by the United States Government in work produced under
+   federal awards are not limited by this notice.
+
+7. THE MATERIALS ARE PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+   OR IMPLIED. IN NO EVENT SHALL THE COPYRIGHT HOLDERS BE LIABLE FOR ANY
+   CLAIM, DAMAGES OR OTHER LIABILITY ARISING FROM THE MATERIALS OR THEIR USE.
+
+Requests for permission: Prof. Mohamed El-Hadedy, mealy@cpp.edu
