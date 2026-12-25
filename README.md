@@ -340,7 +340,7 @@ Mohamed El-Hadedy. NG-RES 2027, Selected Workshop Proceedings from HiPEAC 2027 (
 The Reconfigurable Space Computing Lab (RSCL@CPP) gratefully acknowledges the support of its sponsors.
 
 <p align="center">
-  <img src="docs/brand/sponsors.png" alt="Sponsors: AFRL, Agreement FA8650-24-2-2403; U.S. DoD, Award W911NF-24-1-0265; U.S. Navy NEEC, Grant N00174-23-1-0002; ONR SFRP, Summer Faculty Research Program" width="100%">
+  <img src="docs/brand/sponsors.png" alt="Sponsors: AFRL, Agreement FA8650-24-2-2403; U.S. DoD, Award W911NF-24-1-0265; U.S. Navy NEEC, Grant N00174-23-1-0002" width="86%">
 </p>
 
 | Sponsor | Award |
@@ -348,7 +348,6 @@ The Reconfigurable Space Computing Lab (RSCL@CPP) gratefully acknowledges the su
 | Air Force Research Laboratory (AFRL) | Agreement FA8650-24-2-2403 |
 | U.S. Department of Defense (DoD) | Award W911NF-24-1-0265 |
 | U.S. Navy, Naval Engineering Education Center (NEEC) | Grant N00174-23-1-0002 |
-| Office of Naval Research (ONR) | Summer Faculty Research Program (SFRP) |
 
 The views and conclusions contained herein are those of the author and should not be interpreted as necessarily representing the official policies or endorsements, either expressed or implied, of AFRL or the U.S. Government.
 
