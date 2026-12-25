@@ -103,22 +103,23 @@ Readiness is the conjunction of seven coordinates. Each is proven from the evide
 
 | | Coordinate | Fails when |
 |:-:|---|---|
-| 🟨 **P** | personality | the kernel's last fabric write is not this role's bitstream, or its hash differs from the pin |
+| 🟨 **P** | personality | the kernel's last fabric write is not this role's bitstream, or the bitstream file's hash differs from the pin |
 | 🟦 **S** | service | unit inactive, or the worker or environment hash differs from the pin |
 | 🟦 **E** | endpoint | the role's port is not bound |
-| 🟦 **D** | dependencies | a role it depends on is not ready |
+| 🟦 **D** | dependencies | a node its manifest entry depends on is not ready |
 | 🟩 **H** | health | the pinned known-answer request is wrong or unanswered at the tick |
 | 🟦 **M** | membership | the reported hostname differs from the manifest |
-| 🟪 **C** | control | masters only: cannot hold the control lease, or fewer than 6 of 10 jurors confirm it |
+| 🟪 **C** | control | masters only: reaches no working node, or fewer than 6 of 10 jurors answer its lease read |
 
 `OK` proven · `!!` failed · `?` could not be determined · `-` not declared for this role.
 A node with any `?` is **not ready**. Absence of evidence is not evidence of readiness.
+The placer reads P to M; for a software node it reads only S, E and M.
 
 ---
 
 ## Results
 
-The paper's ablation runs HAPI against itself: six policies, one program with steps switched off, under four injected faults. An offline oracle grades every window.
+The paper's ablation runs six policies under four injected faults. Five are one program with steps switched off; the sixth, naive, is a plain round-robin dispatcher. An offline oracle regrades every hash and tree result (a signature has no software reference).
 
 <p align="center">
   <picture>
@@ -139,7 +140,7 @@ The paper's ablation runs HAPI against itself: six policies, one program with st
 <td width="50%">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/readme/referee-dark.png">
-    <img src="docs/readme/referee-light.png" alt="False-ready exposure in seconds for four readiness stacks: unit state 3,457; port probe 1,052; exec probe 872; HAPI 361" width="100%">
+    <img src="docs/readme/referee-light.png" alt="False-ready exposure in node-seconds for four readiness stacks: unit state 3,457; port probe 1,052; exec probe (status request) 872; HAPI 361" width="100%">
   </picture>
 </td>
 <td width="50%">
