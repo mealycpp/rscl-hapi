@@ -2,9 +2,7 @@
   <img src="docs/readme/banner.svg" alt="HAPI: Holistic Assurance of Platform Integrity" width="100%">
 </p>
 
-<p align="center">
-  <img src="docs/brand/rscl-seal.png" alt="Reconfigurable Space Computing Lab (RSCL), Cal Poly Pomona" width="190">
-</p>
+<p align="center"><a href="https://github.com/mealycpp"><img src="docs/brand/rscl.png" alt="RSCL seal" width="210"></a></p>
 
 <p align="center">
   <img alt="Paper" src="https://img.shields.io/badge/paper-NG--RES%202027%20%C2%B7%20accepted-d9b24a?style=for-the-badge&labelColor=0b1a33">
@@ -15,12 +13,24 @@
 
 # HAPI
 
-HAPI is the run-time system of the NILE-A2P8 FPGA cluster. It verifies that every node is what the manifest says it is, and it refuses to call a node ready when it cannot prove it. A scheduler normally reads a node's readiness, an observation taken earlier, and uses it later as permission to dispatch. HAPI moves that permission to the point of use: sampled readiness only selects candidates, and every stage is authorized just before it runs and accepted only after its result is checked.
+HAPI is the run-time system of the NILE-A2P8 FPGA cluster (defined [below](#the-cluster-nile-a2p8)). It verifies that every node is what the manifest says it is, and it refuses to call a node ready when it cannot prove it. A scheduler normally reads a node's readiness, an observation taken earlier, and uses it later as permission to dispatch. HAPI moves that permission to the point of use: sampled readiness only selects candidates, and every stage is authorized just before it runs and accepted only after its result is checked.
 
 > [!IMPORTANT]
 > Five boards on this cluster served the vendor's base image for 7.6 days while three conventional readiness stacks reported all five ready. HAPI exists because of that week.
 
-**Contents** · [How it works](#how-it-works) · [Results](#results) · [Operator guide](#operator-guide) · [Repository layout](#repository-layout) · [Rules](#rules-that-are-not-optional) · [Paper](#paper) · [Acknowledgments](#acknowledgments)
+**Contents** · [The cluster](#the-cluster-nile-a2p8) · [How it works](#how-it-works) · [Results](#results) · [Operator guide](#operator-guide) · [Repository layout](#repository-layout) · [Rules](#rules-that-are-not-optional) · [Paper](#paper) · [Acknowledgments](#acknowledgments)
+
+---
+
+## The cluster: NILE-A2P8
+
+NILE-A2P8 is the lab's heterogeneous edge cluster. The name gives its hardware: **A2** for two AMD AUP-ZU3 boards and **P8** for eight AMD PYNQ-Z2 boards, on one gigabit Ethernet switch. Two software nodes complete the twelve that HAPI manages.
+
+| Nodes | Board | Role | What it serves |
+|---|---|---|---|
+| `aup1`, `aup2` | AUP-ZU3 (Zynq UltraScale+) | `aten` (R1 in the paper) | four-lane SHAKE-256 accelerator; both are masters, one dispatching and one standing by |
+| `khnum-b1` … `khnum-b7`, `pynq-khnum` | PYNQ-Z2 (Zynq-7000) | `khnum` (R2 in the paper) | twenty-lane Ascon-CXOF128 accelerator |
+| `soc-a`, `soc-b` | processor only | `soft` | the R2 function in software, no fabric |
 
 ---
 
@@ -327,15 +337,20 @@ Mohamed El-Hadedy. NG-RES 2027, Selected Workshop Proceedings from HiPEAC 2027 (
 
 ## Acknowledgments
 
+The Reconfigurable Space Computing Lab (RSCL@CPP) gratefully acknowledges the support of its sponsors.
+
 <p align="center">
-  <img src="docs/brand/sponsor-afrl.png" alt="AFRL, Agreement FA8650-24-2-2403" width="30%">
-  &nbsp;
-  <img src="docs/brand/sponsor-dod.png" alt="U.S. DoD, Award W911NF-24-1-0265" width="30%">
-  &nbsp;
-  <img src="docs/brand/sponsor-neec.png" alt="U.S. Navy NEEC, Grant N00174-23-1-0002" width="30%">
+  <img src="docs/brand/sponsors.png" alt="Sponsors: AFRL, Agreement FA8650-24-2-2403; U.S. DoD, Award W911NF-24-1-0265; U.S. Navy NEEC, Grant N00174-23-1-0002; ONR SFRP, Summer Faculty Research Program" width="100%">
 </p>
 
-This research was funded by the U.S. Navy Naval Engineering Education Consortium (NEEC, Grant N00174-23-1-0002) and the Office of Naval Research (ONR) Summer Faculty Research Program (SFRP). It was also supported in part by the U.S. Department of Defense under award W911NF-24-1-0265 and by the Air Force Research Laboratory (AFRL) under agreement FA8650-24-2-2403. The views and conclusions contained herein are those of the author and should not be interpreted as necessarily representing the official policies or endorsements, either expressed or implied, of AFRL or the U.S. Government.
+| Sponsor | Award |
+|---|---|
+| Air Force Research Laboratory (AFRL) | Agreement FA8650-24-2-2403 |
+| U.S. Department of Defense (DoD) | Award W911NF-24-1-0265 |
+| U.S. Navy, Naval Engineering Education Center (NEEC) | Grant N00174-23-1-0002 |
+| Office of Naval Research (ONR) | Summer Faculty Research Program (SFRP) |
+
+The views and conclusions contained herein are those of the author and should not be interpreted as necessarily representing the official policies or endorsements, either expressed or implied, of AFRL or the U.S. Government.
 
 <p align="center">
   <sub>Prof. Mohamed El-Hadedy · Reconfigurable Space Computing Lab (RSCL) · California State Polytechnic University, Pomona</sub>
