@@ -3,6 +3,10 @@
 </p>
 
 <p align="center">
+  <img src="docs/brand/rscl-seal.png" alt="Reconfigurable Space Computing Lab (RSCL), Cal Poly Pomona" width="190">
+</p>
+
+<p align="center">
   <img alt="Paper" src="https://img.shields.io/badge/paper-NG--RES%202027%20%C2%B7%20accepted-d9b24a?style=for-the-badge&labelColor=0b1a33">
   <img alt="Cluster" src="https://img.shields.io/badge/cluster-12%20nodes%20%C2%B7%20NILE--A2P8-2f81f7?style=for-the-badge&labelColor=0b1a33">
   <img alt="Roles" src="https://img.shields.io/badge/roles-SHAKE--256%20%C2%B7%20Ascon--CXOF128-00b894?style=for-the-badge&labelColor=0b1a33">
@@ -16,7 +20,7 @@ HAPI is the run-time system of the NILE-A2P8 FPGA cluster. It verifies that ever
 > [!IMPORTANT]
 > Five boards on this cluster served the vendor's base image for 7.6 days while three conventional readiness stacks reported all five ready. HAPI exists because of that week.
 
-**Contents** · [How it works](#how-it-works) · [Results](#results) · [Operator guide](#operator-guide) · [Repository layout](#repository-layout) · [Rules](#rules-that-are-not-optional) · [Paper](#paper)
+**Contents** · [How it works](#how-it-works) · [Results](#results) · [Operator guide](#operator-guide) · [Repository layout](#repository-layout) · [Rules](#rules-that-are-not-optional) · [Paper](#paper) · [Acknowledgments](#acknowledgments)
 
 ---
 
@@ -320,6 +324,18 @@ Mohamed El-Hadedy. NG-RES 2027, Selected Workshop Proceedings from HiPEAC 2027 (
   year      = {2027}
 }
 ```
+
+## Acknowledgments
+
+<p align="center">
+  <img src="docs/brand/sponsor-afrl.png" alt="AFRL, Agreement FA8650-24-2-2403" width="30%">
+  &nbsp;
+  <img src="docs/brand/sponsor-dod.png" alt="U.S. DoD, Award W911NF-24-1-0265" width="30%">
+  &nbsp;
+  <img src="docs/brand/sponsor-neec.png" alt="U.S. Navy NEEC, Grant N00174-23-1-0002" width="30%">
+</p>
+
+This research was funded by the U.S. Navy Naval Engineering Education Consortium (NEEC, Grant N00174-23-1-0002) and the Office of Naval Research (ONR) Summer Faculty Research Program (SFRP). It was also supported in part by the U.S. Department of Defense under award W911NF-24-1-0265 and by the Air Force Research Laboratory (AFRL) under agreement FA8650-24-2-2403. The views and conclusions contained herein are those of the author and should not be interpreted as necessarily representing the official policies or endorsements, either expressed or implied, of AFRL or the U.S. Government.
 
 <p align="center">
   <sub>Prof. Mohamed El-Hadedy · Reconfigurable Space Computing Lab (RSCL) · California State Polytechnic University, Pomona</sub>
