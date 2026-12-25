@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" role="img" aria-label="HAPI: Holistic Assurance of Platform Integrity">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#081428"/><stop offset="1" stop-color="#10284d"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="300" rx="14" fill="url(#bg)"/>
+  <g stroke="#1d3a66" stroke-width="1">
+    <path d="M0 60H1200M0 120H1200M0 180H1200M0 240H1200M150 0V300M300 0V300M450 0V300M600 0V300M750 0V300M900 0V300M1050 0V300"/>
+  </g>
+  <text x="70" y="78" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="15" letter-spacing="5" fill="#d9b24a">RECONFIGURABLE SPACE COMPUTING LAB · NILE-A2P8</text>
+  <rect x="70" y="92" width="64" height="3" fill="#d9b24a"/>
+  <text x="66" y="178" font-family="Georgia,'Times New Roman',serif" font-size="96" font-weight="700" fill="#f3e2a9">HAPI</text>
+  <text x="372" y="150" font-family="Georgia,'Times New Roman',serif" font-size="27" fill="#e9eef7">Holistic Assurance of Platform Integrity</text>
+  <text x="372" y="184" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="17" fill="#9fb3d1">Point-of-use authorization for false-ready nodes in FPGA clusters</text>
+  <g font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="14">
+    <rect x="70" y="222" width="250" height="38" rx="6" fill="#16335f" stroke="#35568c"/>
+    <text x="195" y="246" text-anchor="middle" fill="#cfe0f7">evidence selects</text>
+    <path d="M340 241H860" stroke="#e0554f" stroke-width="2.5" stroke-dasharray="10 7"/>
+    <text x="600" y="232" text-anchor="middle" fill="#f0a39f" font-size="13">authorization boundary</text>
+    <rect x="880" y="222" width="250" height="38" rx="6" fill="#3a2f12" stroke="#d9b24a"/>
+    <text x="1005" y="246" text-anchor="middle" fill="#f3e2a9">use authorizes</text>
+  </g>
+</svg>
