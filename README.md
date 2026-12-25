@@ -2,9 +2,7 @@
   <img src="docs/readme/banner.svg" alt="HAPI: Holistic Assurance of Platform Integrity" width="100%">
 </p>
 
-<p align="center">
-  <img src="docs/brand/rscl-seal.png" alt="Reconfigurable Space Computing Lab (RSCL), Cal Poly Pomona" width="190">
-</p>
+<p align="center"><a href="https://github.com/mealycpp"><img src="docs/brand/rscl.png" alt="RSCL seal" width="210"></a></p>
 
 <p align="center">
   <img alt="Paper" src="https://img.shields.io/badge/paper-NG--RES%202027%20%C2%B7%20accepted-d9b24a?style=for-the-badge&labelColor=0b1a33">
@@ -327,15 +325,20 @@ Mohamed El-Hadedy. NG-RES 2027, Selected Workshop Proceedings from HiPEAC 2027 (
 
 ## Acknowledgments
 
+The Reconfigurable Space Computing Lab (RSCL@CPP) gratefully acknowledges the support of its sponsors.
+
 <p align="center">
-  <img src="docs/brand/sponsor-afrl.png" alt="AFRL, Agreement FA8650-24-2-2403" width="30%">
-  &nbsp;
-  <img src="docs/brand/sponsor-dod.png" alt="U.S. DoD, Award W911NF-24-1-0265" width="30%">
-  &nbsp;
-  <img src="docs/brand/sponsor-neec.png" alt="U.S. Navy NEEC, Grant N00174-23-1-0002" width="30%">
+  <img src="docs/brand/sponsors.png" alt="Sponsors: AFRL, Agreement FA8650-24-2-2403; U.S. DoD, Award W911NF-24-1-0265; U.S. Navy NEEC, Grant N00174-23-1-0002; ONR SFRP, Summer Faculty Research Program" width="100%">
 </p>
 
-This research was funded by the U.S. Navy Naval Engineering Education Consortium (NEEC, Grant N00174-23-1-0002) and the Office of Naval Research (ONR) Summer Faculty Research Program (SFRP). It was also supported in part by the U.S. Department of Defense under award W911NF-24-1-0265 and by the Air Force Research Laboratory (AFRL) under agreement FA8650-24-2-2403. The views and conclusions contained herein are those of the author and should not be interpreted as necessarily representing the official policies or endorsements, either expressed or implied, of AFRL or the U.S. Government.
+| Sponsor | Award |
+|---|---|
+| Air Force Research Laboratory (AFRL) | Agreement FA8650-24-2-2403 |
+| U.S. Department of Defense (DoD) | Award W911NF-24-1-0265 |
+| U.S. Navy, Naval Engineering Education Center (NEEC) | Grant N00174-23-1-0002 |
+| Office of Naval Research (ONR) | Summer Faculty Research Program (SFRP) |
+
+The views and conclusions contained herein are those of the author and should not be interpreted as necessarily representing the official policies or endorsements, either expressed or implied, of AFRL or the U.S. Government.
 
 <p align="center">
   <sub>Prof. Mohamed El-Hadedy · Reconfigurable Space Computing Lab (RSCL) · California State Polytechnic University, Pomona</sub>
