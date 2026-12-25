@@ -13,12 +13,24 @@
 
 # HAPI
 
-HAPI is the run-time system of the NILE-A2P8 FPGA cluster. It verifies that every node is what the manifest says it is, and it refuses to call a node ready when it cannot prove it. A scheduler normally reads a node's readiness, an observation taken earlier, and uses it later as permission to dispatch. HAPI moves that permission to the point of use: sampled readiness only selects candidates, and every stage is authorized just before it runs and accepted only after its result is checked.
+HAPI is the run-time system of the NILE-A2P8 FPGA cluster (defined [below](#the-cluster-nile-a2p8)). It verifies that every node is what the manifest says it is, and it refuses to call a node ready when it cannot prove it. A scheduler normally reads a node's readiness, an observation taken earlier, and uses it later as permission to dispatch. HAPI moves that permission to the point of use: sampled readiness only selects candidates, and every stage is authorized just before it runs and accepted only after its result is checked.
 
 > [!IMPORTANT]
 > Five boards on this cluster served the vendor's base image for 7.6 days while three conventional readiness stacks reported all five ready. HAPI exists because of that week.
 
-**Contents** · [How it works](#how-it-works) · [Results](#results) · [Operator guide](#operator-guide) · [Repository layout](#repository-layout) · [Rules](#rules-that-are-not-optional) · [Paper](#paper) · [Acknowledgments](#acknowledgments)
+**Contents** · [The cluster](#the-cluster-nile-a2p8) · [How it works](#how-it-works) · [Results](#results) · [Operator guide](#operator-guide) · [Repository layout](#repository-layout) · [Rules](#rules-that-are-not-optional) · [Paper](#paper) · [Acknowledgments](#acknowledgments)
+
+---
+
+## The cluster: NILE-A2P8
+
+NILE-A2P8 is the lab's heterogeneous edge cluster. The name gives its hardware: **A2** for two AMD AUP-ZU3 boards and **P8** for eight AMD PYNQ-Z2 boards, on one gigabit Ethernet switch. Two software nodes complete the twelve that HAPI manages.
+
+| Nodes | Board | Role | What it serves |
+|---|---|---|---|
+| `aup1`, `aup2` | AUP-ZU3 (Zynq UltraScale+) | `aten` (R1 in the paper) | four-lane SHAKE-256 accelerator; both are masters, one dispatching and one standing by |
+| `khnum-b1` … `khnum-b7`, `pynq-khnum` | PYNQ-Z2 (Zynq-7000) | `khnum` (R2 in the paper) | twenty-lane Ascon-CXOF128 accelerator |
+| `soc-a`, `soc-b` | processor only | `soft` | the R2 function in software, no fabric |
 
 ---
 
